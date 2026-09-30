@@ -1,0 +1,19 @@
+# Architecture
+
+Facts about what runs where, for a responder mid-incident and an agent grounding itself
+before it debugs. Procedures live in the skills and runbooks; this corpus owns names,
+owners and dependencies. A thing that exists but isn't listed here means the doc has
+drifted, and that is worth flagging.
+
+| System | What it is | Doc |
+|---|---|---|
+| storefront | The shop: gateway, catalog, checkout and payments services, their shared Postgres database, and the Paylinity payment provider behind them | [storefront/](./storefront/README.md) |
+
+## Where do I look?
+
+| Question | Owning file |
+|---|---|
+| Which service does what, and which team owns it | [storefront](./storefront/README.md#services-and-owners) |
+| What depends on what, and what a failure in one looks like from the others | [storefront](./storefront/README.md#dependencies) |
+| Where metrics, logs and alerts come from | [storefront](./storefront/README.md#observability) |
+| What the release flags are and who changes them | [storefront](./storefront/README.md#release-flags), and the `release-flags` skill for reading them |
