@@ -66,7 +66,7 @@ Run these at the same time. Each is cheap, and the answer is in how they compare
    climbing on catalog-service or checkout-service, is a held lock. Say which table if
    the **storefront database** datasource (Postgres) can show the blocking session.
 
-Done when you have a value or an honest "unchecked" for all three.
+Done when you have a value or an explicit "unchecked" for all three.
 
 ## Decide
 

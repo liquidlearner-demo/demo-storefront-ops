@@ -30,8 +30,8 @@ Every connection the skills call, and where it comes from in each place they run
 | **storefront database** (Postgres) | blocking-session lookups | The Postgres telemetry source under Nexus → Telemetry (`storefront_db`) | Not wired up |
 | The shop's code | reading checkout-service | The `storefront` repository as a code source | A checkout of the `storefront` repository |
 
-The skills are written to say what they wanted and didn't get when a connection is
-missing, rather than to guess, so a partial setup degrades to honest gaps.
+When a connection is missing, the skills say what they could not check rather than
+guess, so a partial setup degrades to stated gaps.
 
 ## Working in this repository
 

@@ -45,8 +45,8 @@ Read it like this:
 
 Corroborate, don't rely on, Paylinity's public status page (linked from the External
 Provider entry in the catalog). Provider status pages lag real degradation by minutes to
-an hour; our upstream latency is the earlier and more honest signal. Quote both, and say
-which one you saw first.
+an hour; our upstream latency is the earlier signal. Quote both, and say which one you
+saw first.
 
 ## Reading results
 
