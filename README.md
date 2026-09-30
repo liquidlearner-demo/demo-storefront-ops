@@ -1,9 +1,13 @@
-# storefront-platform
+# storefront-ops
 
 The platform team's operational knowledge for the shop, as an incident.io plugin: skills
 our agents follow when something breaks, and the architecture reference they lean on.
 It syncs into incident.io from this repository and also installs into a coding agent,
 so the procedure an agent follows at 3am is the one you can read here.
+
+Register it in incident.io under the name `storefront-ops`. The repository name carries
+`demo-` so nobody mistakes it for a product repo; the plugin name is what agents and the
+Extensions page show, and it must not.
 
 ## Skills
 

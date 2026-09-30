@@ -1,5 +1,5 @@
 {
-  "name": "storefront-platform",
+  "name": "storefront-ops",
   "description": "The platform team's operational skills for the shop: checkout triage, release flags, and the Paylinity payment provider.",
   "version": "0.1.0"
 }
