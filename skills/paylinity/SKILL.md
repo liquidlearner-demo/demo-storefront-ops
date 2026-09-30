@@ -11,12 +11,12 @@ description: >
 # Paylinity
 
 Every card payment on the shop is a call from payments-service to Paylinity's charges
-API, with a timeout of a few seconds (the exact value lives in payments-service's
-config; don't quote a number from memory). The consequence: **when Paylinity slows past
-that timeout, the failure surfaces three hops away.** payments-service returns errors to
-checkout-service, checkout returns 5xx to customers, and the gateway's error rate
-climbs, so the first thing a responder sees is "checkout is failing", not "the provider
-is slow".
+API, with a timeout of a few seconds (the exact value is a constant in
+payments-service's source; read it there rather than quoting one from memory). The
+consequence: **when Paylinity slows past that timeout, the failure surfaces three hops
+away.** payments-service returns errors to checkout-service, checkout returns 5xx to
+customers, and the gateway's error rate climbs, so the first thing a responder sees is
+"checkout is failing", not "the provider is slow".
 
 This skill covers recognising provider degradation and responding to it. Triage of
 checkout errors in general is the `checkout-errors` skill, which calls this one when the

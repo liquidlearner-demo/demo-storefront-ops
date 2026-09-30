@@ -33,9 +33,9 @@ customer -> gateway -> catalog-service -----> postgres (storefront_db)
   connection-pool problem on `storefront_db` surfaces in both at once, and a customer
   sees it as failed checkouts and slow browsing together.
 - `payments-service` is the only caller of Paylinity. It times out slow provider calls
-  (the value is in payments-service's config) and returns an error to checkout, so a
-  slow provider shows up as checkout 5xx three hops from the cause. The `paylinity`
-  skill covers reading that.
+  (the value is a constant in payments-service's source) and returns an error to
+  checkout, so a slow provider shows up as checkout 5xx three hops from the cause. The
+  `paylinity` skill covers reading that.
 
 ### Database
 
