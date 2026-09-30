@@ -5,7 +5,7 @@ two of them, and one external dependency, the Paylinity card payment provider. T
 boundary: everything a customer's browse, add-to-cart and checkout request touches, up
 to and including the call to Paylinity. Paylinity itself, and the systems that watch the
 shop (Prometheus, Grafana, Loki), are outside it. Code for the four services lives in the
-`storefront` repository; there is one environment, production.
+`storefront` repository. Environments: `production`.
 
 ## Services and owners
 
@@ -22,9 +22,10 @@ the release-flag service. Payments owns the Paylinity relationship.
 ## Dependencies
 
 ```
-customer -> gateway -> catalog-service -----> postgres (storefront_db)
-                    \-> checkout-service --/      ^
-                              \-> payments-service -> Paylinity (external)
+customer -> gateway -+-> catalog-service --------------> postgres (storefront_db)
+                     \-> checkout-service -+-> catalog-service
+                                           +-> postgres (storefront_db)
+                                           \-> payments-service -> Paylinity (external)
 ```
 
 - `checkout-service` calls `catalog-service` for product data and `payments-service`
@@ -32,23 +33,23 @@ customer -> gateway -> catalog-service -----> postgres (storefront_db)
 - `catalog-service` and `checkout-service` share the one database, so a lock or
   connection-pool problem on `storefront_db` surfaces in both at once, and a customer
   sees it as failed checkouts and slow browsing together.
-- `payments-service` is the only caller of Paylinity. It times out slow provider calls
-  (the value is a constant in payments-service's source) and returns an error to
-  checkout, so a slow provider shows up as checkout 5xx three hops from the cause. The
-  `paylinity` skill covers reading that.
+- `payments-service` is the only caller of Paylinity, and times out slow provider calls
+  (the value is a constant in its source). The `paylinity` skill covers what a slow
+  provider looks like from inside the shop.
 
 ### Database
 
-`storefront_db` on PostgreSQL 16, host `postgres`, port 5432, application role
+`storefront_db` on PostgreSQL, host `postgres`, port 5432, application role
 `storefront`. Products and inventory belong to catalog; carts and orders to checkout.
 Both services keep their own connection pools, reported per service as
 `db_connections_open`.
 
 ### Paylinity
 
-Third-party payment provider handling charge authorisation and settlement. The catalog's
-External Provider entry carries its API endpoint and status page. The shop has no
-merchant-dashboard access from incident.io; the Payments team has it.
+Third-party payment provider handling charge authorisation and settlement. The
+incident.io catalog's External Provider entry for Paylinity carries its API endpoint and
+status page. The shop has no merchant-dashboard access from incident.io; the Payments
+team has it.
 
 ## Observability
 
@@ -59,27 +60,27 @@ merchant-dashboard access from incident.io; the Payments team has it.
   `pg_blocked_waiting_on_lock` and `pg_long_running_txn_oldest_seconds`.
 - **Dashboards**: Grafana, folder "Storefront", with Prometheus and Loki as data sources.
 - **Logs**: container stdout shipped to Loki by Promtail, labelled by service.
-- **Alerts**: defined in Prometheus and routed through Alertmanager. The root-cause
-  alert for each failure fires before the symptom alerts do, and the pairing is what
-  the `checkout-errors` skill starts from:
+- **Alerts**: defined in the Prometheus alert rules, maintained by Platform, and routed
+  through Alertmanager. Thresholds and `for` durations live in those rules, not here.
+  The `for` durations are tuned so a cause alert leads its symptom alerts; the
+  `checkout-errors` skill relies on that ordering, so a change to the rules should keep
+  it.
 
 | Alert | Fires when | Names |
 |---|---|---|
-| `GatewayHighErrorRate` | gateway 5xx over 5%, delayed so a cause leads it | customer impact |
-| `GatewayHighLatency` | gateway p95 elevated (warning) | general slowness |
-| `CheckoutServerErrors` | checkout-service 5xx over 5% | failure inside checkout, or downstream |
+| `GatewayHighErrorRate` | gateway 5xx rate over threshold, with a `for` long enough that a cause leads it | customer impact |
+| `GatewayHighLatency` | gateway p95 over threshold (warning) | general slowness |
+| `CheckoutServerErrors` | checkout-service 5xx rate over threshold | failure inside checkout, or downstream |
 | `CheckoutPaymentsLatency` | checkout to payments-service p95 over threshold | the payment path |
 | `CheckoutDBPoolSaturation`, `CatalogDBPoolSaturation` | a service's pool mostly in use | database contention |
 | `PaylinityRequestLatency` | payments-service to Paylinity p95 over threshold | the provider |
-| `PostgresBlockedQueries`, `PostgresLongRunningTransaction` | sessions blocked on a lock, or a transaction open past a minute | a held lock |
-
-Thresholds and `for` durations are in the alert rules, not here.
+| `PostgresBlockedQueries`, `PostgresLongRunningTransaction` | sessions blocked on a lock, or a transaction open past its threshold | a held lock |
 
 ## Release flags
 
 Capabilities in all four services are gated by release flags in **Flagship**, the
-platform team's flag service, keyed `<service>.<capability>`. Flags are changed from its
-console by the owning team, by Terraform for infrastructure-managed ones, and by the
-marketing team's campaign tooling for promotions. Every change is in one log. The
-`release-flags` skill owns reading it; Flagship is reachable to agents as an MCP
-connection.
+platform team's flag service, keyed `<service>.<capability>`. Changes come from the
+owning team in its console, from Terraform for infrastructure-managed flags, and from
+the marketing team's campaign tooling for promotions; every change is in one log.
+Flagship is reachable to agents as an MCP connection, and the `release-flags` skill owns
+reading it.

@@ -1,0 +1,6 @@
+# Plugin config. See the incident.io extensions documentation for the schema.
+
+# AGENTS.md is guidance for people and coding agents editing this repository. It is
+# not operational content, so keep it out of what incident.io's agents are given.
+ignore:
+  - AGENTS.md
