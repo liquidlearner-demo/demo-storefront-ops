@@ -89,7 +89,10 @@ Apply in order; the first rule that matches is the lead hypothesis. Keep the oth
 ruled out, with the evidence that ruled them out.
 
 - **A checkout flag changed in the hour before the anchor and gates the failing path**:
-  lead is *change-induced*. Name the flag, who changed it, when, and the owning team from
+  lead is *change-induced*. When the anchor is inferred from a phrase like "a few
+  minutes ago" rather than read from an alert, a change within five minutes either side
+  of it counts as before it; say the ordering is uncertain rather than ruling the
+  change out on a minute's difference. Name the flag, who changed it, when, and the owning team from
   `flag_show`. Then the one slow step, bounded: two searches of the shop's code source, for
   the flag key and for the capability in its description, and, where the session has the
   **storefront logs** datasource (Loki, via Grafana), one search of checkout-service's logs
