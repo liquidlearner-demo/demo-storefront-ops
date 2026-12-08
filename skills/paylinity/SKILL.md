@@ -6,6 +6,8 @@ description: >
   payments are failing or slow, the PaylinityRequestLatency or CheckoutPaymentsLatency
   alerts fire, or charges time out. Not for refunds, disputes or looking up a specific
   charge.
+metadata:
+  incident-io-plugin-version: "1.20261208.683"
 ---
 
 # Paylinity
@@ -18,9 +20,10 @@ the first thing a responder sees is "checkout is failing", not "the provider is 
 
 This skill covers recognising provider degradation and responding to it. Deciding
 whether checkout errors are the provider's at all is `checkout-errors`, which hands here
-when the provider hop is the lead. The Payments team owns payments-service and the
-Paylinity relationship; the `storefront` architecture doc
-(`$PLUGIN_ROOT/architecture/storefront/README.md`) has their channel.
+when the provider hop is the lead. It has read the hop's p95 by then and nothing else:
+take the p99 and the status page here, and finish with this skill's Output block. The
+Payments team owns payments-service and the Paylinity relationship; the `storefront`
+architecture doc (`$PLUGIN_ROOT/architecture/storefront/README.md`) has their channel.
 
 ## What provider degradation looks like
 
@@ -35,7 +38,12 @@ Read it like this:
 
 - **Provider hop over the `PaylinityRequestLatency` threshold, sustained** (the alert
   rules own the number), with payments-service's own handler time flat apart from that
-  wait: the provider.
+  wait: the failure is on the outbound Paylinity hop. That says where it is, not yet
+  whose it is. The hop is measured from payments-service, so it includes our own egress
+  to the provider as well as the provider. Call it a provider outage only when something
+  outside our measurement agrees, which from here is the status page (below). Until
+  then report "outbound Paylinity hop, provider unconfirmed" and keep our egress path
+  as the alternative.
 - **Provider hop normal, checkout to payments slow**: payments-service itself. Look at
   its recent changes and, where the session has the **storefront logs** datasource
   (Loki, via Grafana), its logs around the anchor.
@@ -74,19 +82,24 @@ Last verified 2026-09-30. Re-resolve with `flag_list(service: "payments-service"
 
 - **Once the provider hop is the finding, don't reach for a rollback or a flag flip.**
   It adds a change to the timeline without touching the cause. Say so if one is proposed.
-- **Say plainly that it is the provider, with the numbers**: the hop latency, when it
+- **Say plainly where the failure is, with the numbers**: the hop latency, when it
   crossed the threshold, and what the status page said at that time, or that it was
-  unchecked.
+  unchecked. "The provider" when the status page agrees; "the outbound Paylinity hop,
+  provider unconfirmed" when it doesn't or couldn't be read.
 - **Recommend customer-facing steps to the Payments team**, and whether to raise it with
-  the provider.
+  the provider. Unconfirmed, the recommendation is to confirm with the provider and
+  check our egress, not to announce a provider outage.
 - **Watch for recovery on the same metric.** Two consecutive readings back under the
   threshold, with the checkout error rate following, is recovery. One reading is not.
 
 ## Output
 
-End every answer with:
+End every answer with this block as the last lines of the reply, after any
+`checkout-errors` or flag findings:
 
 - **Provider state:** degraded | recovering | normal | unreadable
+- **Attribution:** provider, confirmed by `<what>` | outbound Paylinity hop, provider
+  unconfirmed | ours (payments-service) | not applicable
 - **Evidence:** the hop p95 and p99 and when they crossed the threshold, and the status
   page reading, each with where it came from, or `unchecked — <why>`
 - **Recommendation to Payments:** one line

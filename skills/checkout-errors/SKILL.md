@@ -5,6 +5,8 @@ description: >
   checkout in any way: checkout-service or gateway 5xx, the CheckoutServerErrors or
   GatewayHighErrorRate alerts, "orders are failing" reports. Not for slow but succeeding
   checkouts.
+metadata:
+  incident-io-plugin-version: "1.20261208.683"
 ---
 
 # Checkout errors
@@ -65,7 +67,8 @@ from this skill.
    > before the anchor to now, against the hour before that.
 
    The provider hop over the `PaylinityRequestLatency` threshold (the alert rules own the
-   number), sustained, is the provider.
+   number), sustained, puts the failure on the outbound Paylinity hop. Whether that is
+   the provider itself or our path to it is `paylinity`'s call.
 
 3. **Is the database blocked?**
 
@@ -86,7 +89,10 @@ Done when each read has a value or an explicit `unchecked`.
 ## Decide
 
 Apply in order; the first rule that matches is the lead hypothesis. Keep the others as
-ruled out, with the evidence that ruled them out.
+ruled out, with the evidence that ruled them out. An `unchecked` read rules nothing out:
+a rule that needs "no flag change" or "no lock" still matches when that read is
+unchecked, but the lead then carries it, as in "payment provider; flag changes
+unchecked", and the hypothesis stays under Not checked instead of Ruled out.
 
 - **A checkout flag changed in the hour before the anchor and gates the failing path**:
   lead is *change-induced*. When the anchor is inferred from a phrase like "a few
@@ -99,7 +105,9 @@ ruled out, with the evidence that ruled them out.
   around the anchor for the failing requests. Quote the code path if found; otherwise
   report the flag and stop. This step only sharpens the finding.
 - **Provider hop over its threshold, no flag change, no lock**: lead is *the payment
-  provider*. Hand to `paylinity`; the fix is not in our code.
+  provider*. Hand to `paylinity`, which confirms whether it is the provider or our path
+  to it; follow it through to its own Output block, which goes last in the reply, after
+  this skill's.
 - **Blocked sessions above zero with pool saturation**: lead is *a held lock on the
   storefront database*. Name the blocking session and how long it has held the lock, or
   say the session is unknown.
