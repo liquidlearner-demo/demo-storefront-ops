@@ -89,6 +89,12 @@ Last verified 2026-09-30. Re-resolve with `flag_list(service: "payments-service"
 - **Recommend customer-facing steps to the Payments team**, and whether to raise it with
   the provider. Unconfirmed, the recommendation is to confirm with the provider and
   check our egress, not to announce a provider outage.
+- **Check for a known error before recommending anything about the provider.** Where
+  the session has the ServiceNow connection, call `get_open_problems` for the provider
+  and for the payment path's CI (its ServiceNow name is in the `storefront`
+  architecture doc, under "ServiceNow records"). A known error's workaround, and
+  anything it warns against, goes in the recommendation, quoted with its number. Where
+  the session has no ServiceNow connection, say known errors are unchecked.
 - **Watch for recovery on the same metric.** Two consecutive readings back under the
   threshold, with the checkout error rate following, is recovery. One reading is not.
 

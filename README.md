@@ -30,6 +30,7 @@ Every connection the skills reach for, and where it comes from in each place the
 | **storefront metrics** (Prometheus, behind Grafana): ask-style queries and PromQL | `checkout-errors`, `paylinity` | The Grafana telemetry source under Nexus → Telemetry, with its Prometheus data source selected | Not wired up |
 | **storefront logs** (Loki, behind Grafana) | `checkout-errors`, `paylinity` | The same Grafana telemetry source, with its Loki data source selected | Not wired up |
 | **storefront database** (Postgres): the blocking-session question in `checkout-errors` | `checkout-errors` | The Postgres telemetry source under Nexus → Telemetry (`storefront_db`) | Not wired up |
+| **ServiceNow** (change records and known errors): `get_recent_changes`, `get_open_problems` | `checkout-errors`, `paylinity` | The ServiceNow MCP connector under Nexus → Extensions. Optional: the skills report it unchecked when it is absent. | Not recorded in this repository |
 | The shop's code source: recent commits and the code behind a flag | `checkout-errors` | The `storefront` repository as a code source | A checkout of the `storefront` repository |
 | A web fetch, for Paylinity's status page | `paylinity` | Whatever the session provides; the skill says the page is unchecked otherwise | Same |
 

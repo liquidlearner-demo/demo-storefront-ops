@@ -4,6 +4,8 @@ description: >
   Read and act on the shop's release flags in Flagship, the platform team's flag
   service. Use whenever flags, rollouts, kill switches or "what changed on <service>"
   come up for gateway, catalog, checkout or payments.
+metadata:
+  incident-io-plugin-version: "1.20261208.683"
 ---
 
 # Release flags
@@ -44,6 +46,7 @@ this skill and supplies its anchor and window.
 | One flag's history | `flag_changes` with `flag`, or `flag_show` for definition plus history |
 | Is a capability on, and for whom | `flag_show`: read `state` and `targeting` |
 | Which flags exist for a service | `flag_list` with `service` |
+| A change that went through change management | not in Flagship. ServiceNow, where the session has it, searched by the names in the `storefront` architecture doc |
 | Switch a flag off | `flag_disable`, gated below |
 | Switch a flag on, or change a rollout | not available here: the owning team, in the flags console |
 | A team's channel | the `storefront` architecture doc; where it isn't in the session, name the team and say the channel is unlooked-up |

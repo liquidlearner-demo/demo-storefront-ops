@@ -86,6 +86,36 @@ from this skill.
 
 Done when each read has a value or an explicit `unchecked`.
 
+## What ServiceNow records
+
+Changes that went through change management, and known errors with their workarounds,
+are in ServiceNow. Neither Flagship nor the metrics show them, so a checkout question
+answered from the three reads alone can miss a recorded change or a documented
+workaround. Where the session has the ServiceNow connection, make these two calls
+alongside the three reads:
+
+- `get_recent_changes` for the CI behind each service on the failing path, with
+  `hours_back` large enough to reach two hours before the anchor (it counts back from
+  now, not from the anchor).
+- `get_open_problems` with the failing service's name, and the provider's when the
+  payment path is involved.
+
+ServiceNow names our systems differently. The names to pass are in the `storefront`
+architecture doc, under "ServiceNow records"; our service name where the two differ
+returns nothing. Reading the results, including ServiceNow's timestamps, which are not
+UTC, is the `servicenow-context` skill's where it is installed.
+
+- **A change on the failing path whose window overlaps the anchor or ended shortly
+  before it** is a candidate beside any flag change. Quote its number and window.
+- **A known error whose description matches the symptom**: quote its number and its
+  workaround as ServiceNow records it. Where the workaround names something this
+  plugin has no route to (an endpoint, a restart), say so, and give this skill's own
+  suggested action beside it.
+- **No ServiceNow connection**: `unchecked — ServiceNow not connected`, never "no
+  changes" or "no known error".
+
+Done when both calls have a result or an explicit `unchecked`.
+
 ## Decide
 
 Apply in order; the first rule that matches is the lead hypothesis. Keep the others as
@@ -93,6 +123,8 @@ ruled out, with the evidence that ruled them out. An `unchecked` read rules noth
 a rule that needs "no flag change" or "no lock" still matches when that read is
 unchecked, but the lead then carries it, as in "payment provider; flag changes
 unchecked", and the hypothesis stays under Not checked instead of Ruled out.
+A ServiceNow change or known error that matches supports whichever rule it fits. When
+none of the rules match and ServiceNow has one, name it as the open lead.
 
 - **A checkout flag changed in the hour before the anchor and gates the failing path**:
   lead is *change-induced*. When the anchor is inferred from a phrase like "a few
@@ -127,6 +159,8 @@ unchecked", and the hypothesis stays under Not checked instead of Ruled out.
 - No database surface: use the Postgres alerts alone, and mark the blocking session
   unknown.
 - No logs surface: skip the log search and say so.
+- No ServiceNow connection: the ServiceNow line is `unchecked`; the three reads stand
+  on their own.
 
 ## Output
 
@@ -135,6 +169,8 @@ End with this block, in the reply itself:
 - **Lead hypothesis:** change-induced | payment provider | database lock | undetermined
 - **Evidence:** the flag entry, latency figures and lock reading you got, each with where
   it came from, or `unchecked — <why>`
+- **ServiceNow:** the change and known-error records that bear on this, by number;
+  `none found`, with the window searched; or `unchecked — <why>`
 - **Ruled out:** the hypotheses the reads excluded, one line each; `none` when the lead
   is undetermined
 - **Not checked:** deploys without a flag, catalog-service, and anything above that was

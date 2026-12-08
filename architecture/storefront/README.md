@@ -76,6 +76,27 @@ team has it.
 | `PaylinityRequestLatency` | payments-service to Paylinity p95 over threshold | the provider |
 | `PostgresBlockedQueries`, `PostgresLongRunningTransaction` | sessions blocked on a lock, or a transaction open past its threshold | a held lock |
 
+## ServiceNow records
+
+Change records, known errors and knowledge articles for the shop are kept in ServiceNow,
+under ServiceNow's own names for our systems. Search by the middle column: searching by
+our name where the two differ returns nothing, and that is not "no changes".
+
+Last verified 2026-12-08 with the ServiceNow connection's `get_ci`. Re-check there and
+correct this table when a name stops resolving.
+
+| Ours | ServiceNow CI | ServiceNow support group |
+|---|---|---|
+| `checkout-service` | `checkout-service` | Storefront Engineering |
+| `payments-service` | `payment-gateway` (the closest record; there is no `payments-service` CI) | Platform Ops |
+| `storefront_db` | `storefront-db` | Platform Ops |
+| `catalog-service` | none | |
+| `gateway` | none; the CI named `GATEWAY` is an unrelated computer | |
+
+The support group is who ServiceNow routes a record to. Ownership is the table under
+"Services and owners" above, and the two can differ. The business services are
+`Storefront` and `Payments`.
+
 ## Release flags
 
 Capabilities in all four services are gated by release flags in **Flagship**, the
