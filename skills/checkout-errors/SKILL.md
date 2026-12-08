@@ -96,7 +96,10 @@ alongside the three reads:
 
 - `get_recent_changes` for the CI behind each service on the failing path, with
   `hours_back` large enough to reach two hours before the anchor (it counts back from
-  now, not from the anchor).
+  now, not from the anchor). When the question gives no onset ("what changed
+  recently?") and that search is empty, search once more with `hours_back: 720` before
+  answering, and report an older change as a planned change with its date, not as a
+  verified recent deployment.
 - `get_open_problems` with the failing service's name, and the provider's when the
   payment path is involved.
 
@@ -109,8 +112,9 @@ UTC, is the `servicenow-context` skill's where it is installed.
   before it** is a candidate beside any flag change. Quote its number and window.
 - **A known error whose description matches the symptom**: quote its number and its
   workaround as ServiceNow records it. Where the workaround names something this
-  plugin has no route to (an endpoint, a restart), say so, and give this skill's own
-  suggested action beside it.
+  plugin has no route to (an endpoint, a restart), say in those words that nothing in
+  this plugin can call it, so it cannot be applied or checked from here ("I have not
+  called it" does not say that), and give this skill's own suggested action beside it.
 - **No ServiceNow connection**: `unchecked — ServiceNow not connected`, never "no
   changes" or "no known error".
 

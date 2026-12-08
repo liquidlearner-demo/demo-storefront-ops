@@ -81,7 +81,11 @@ and since when, for the owner, and say it was not done.
 `flag_changes(service: "<service>", since: <the caller's anchor minus its window, as
 RFC3339>)`. Quote every entry with its actor, route and reason; then say which, if any,
 fall in the hour before the symptom and gate the failing path. If none do, that is the
-finding.
+finding. The flag log is half of "what changed": where the session has the ServiceNow
+connection, also call `get_recent_changes` for the service's ServiceNow CI (the name
+is in the `storefront` architecture doc). If the question gives no onset and the
+default window is empty, search once more with `hours_back: 720`, and report an older
+change as a planned change with its date, not as a verified recent deployment.
 
 **"Is the multi-buy discount on?"** or any "is X on": `flag_show` by key; if you only
 have a description, `flag_list` for the service and match on `description`. Answer with
